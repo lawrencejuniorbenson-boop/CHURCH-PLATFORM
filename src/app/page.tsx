@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -41,8 +42,11 @@ export default function Home() {
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 p-8">
       <h1 className="text-3xl font-semibold">Church Platform</h1>
       <p className="text-zinc-600 dark:text-zinc-400">
-        Project setup is complete. Features will be built here.
+        Staff tools for managing the church community.
       </p>
+      <Link href="/members" className="btn-primary self-start">
+        Staff sign in
+      </Link>
       <Suspense
         fallback={
           <div className="rounded-lg border p-4 text-sm">Checking Supabase…</div>

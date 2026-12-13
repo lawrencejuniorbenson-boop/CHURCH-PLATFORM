@@ -36,7 +36,41 @@ export async function updateSession(request: NextRequest) {
 
   // Do not put code between createServerClient and getClaims():
   // getClaims() validates the JWT and triggers the token refresh.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims?.sub);
+  const path = request.nextUrl.pathname;
+
+  // Fast redirects only. Pages and the database still check access themselves.
+  if (!signedIn && isStaffPath(path)) {
+    return redirectKeepingCookies(request, response, "/login");
+  }
+  if (signedIn && path === "/login") {
+    return redirectKeepingCookies(request, response, "/members");
+  }
 
   return response;
+}
+
+const STAFF_PATHS = ["/members"];
+
+function isStaffPath(path: string) {
+  return STAFF_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
+// A redirect must carry any refreshed session cookies and no-cache headers.
+function redirectKeepingCookies(
+  request: NextRequest,
+  from: NextResponse,
+  to: string,
+) {
+  const url = request.nextUrl.clone();
+  url.pathname = to;
+  url.search = "";
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+  for (const key of ["cache-control", "expires", "pragma"]) {
+    const value = from.headers.get(key);
+    if (value) redirect.headers.set(key, value);
+  }
+  return redirect;
 }
