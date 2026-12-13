@@ -24,7 +24,7 @@ export async function signIn(
     return { error: "Email or password is incorrect.", email };
   }
 
-  redirect("/members");
+  redirect("/dashboard");
 }
 
 export async function signOut() {

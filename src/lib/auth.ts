@@ -4,12 +4,25 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export type StaffRole = "admin" | "treasurer" | "staff";
+
 export type StaffUser = {
   id: string;
   email: string;
-  role: "admin" | "staff";
+  role: StaffRole;
   displayName: string;
 };
+
+export const ROLE_LABELS: Record<StaffRole, string> = {
+  admin: "Admin",
+  treasurer: "Treasurer",
+  staff: "Staff",
+};
+
+/** Admins and treasurers can see and record finances. */
+export function canManageFinance(user: StaffUser): boolean {
+  return user.role === "admin" || user.role === "treasurer";
+}
 
 /**
  * Returns the signed-in staff member, or redirects.
@@ -43,3 +56,17 @@ export const requireStaff = cache(async (): Promise<StaffUser> => {
     displayName: staff.display_name || email,
   };
 });
+
+/** For finance pages and actions: admin or treasurer, else back to the dashboard. */
+export async function requireFinance(): Promise<StaffUser> {
+  const user = await requireStaff();
+  if (!canManageFinance(user)) redirect("/dashboard?denied=finance");
+  return user;
+}
+
+/** For admin-only pages and actions. */
+export async function requireAdmin(): Promise<StaffUser> {
+  const user = await requireStaff();
+  if (user.role !== "admin") redirect("/dashboard?denied=admin");
+  return user;
+}

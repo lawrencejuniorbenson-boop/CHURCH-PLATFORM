@@ -44,7 +44,7 @@ export default function Home() {
       <p className="text-zinc-600 dark:text-zinc-400">
         Staff tools for managing the church community.
       </p>
-      <Link href="/members" className="btn-primary self-start">
+      <Link href="/dashboard" className="btn-primary self-start">
         Staff sign in
       </Link>
       <Suspense

@@ -23,7 +23,95 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "members": {
+            "attendance": {
+                  Row: {
+                    "children": number,"created_at": string,"first_timers": number,"held_on": string,"id": string,"men": number,"notes": string | null,"recorded_by": string | null,"service_name": string,"total": number | null,"updated_at": string,"women": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "children"?: number,"created_at"?: string,"first_timers"?: number,"held_on"?: string,"id"?: string,"men"?: number,"notes"?: string | null,"recorded_by"?: string | null,"service_name"?: string,"total"?: never,"updated_at"?: string,"women"?: number
+                  }
+                  Update: {
+                    "children"?: number,"created_at"?: string,"first_timers"?: number,"held_on"?: string,"id"?: string,"men"?: number,"notes"?: string | null,"recorded_by"?: string | null,"service_name"?: string,"total"?: never,"updated_at"?: string,"women"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"church_settings": {
+                  Row: {
+                    "church_name": string,"currency": string,"id": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "church_name"?: string,"currency"?: string,"id"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "church_name"?: string,"currency"?: string,"id"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount": number,"category_id": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["finance_kind"],"notes": string | null,"payee": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"recorded_by": string | null,"reference": string | null,"spent_on": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id": string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["finance_kind"],"notes"?: string | null,"payee"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"recorded_by"?: string | null,"reference"?: string | null,"spent_on"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["finance_kind"],"notes"?: string | null,"payee"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"recorded_by"?: string | null,"reference"?: string | null,"spent_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_category_id_kind_fkey"
+      columns: ["category_id","kind"]
+isOneToOne: false
+      referencedRelation: "finance_categories"
+      referencedColumns: ["id","kind"]
+    }
+                  ]
+                },"finance_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["finance_kind"],"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"kind": Database["public"]['Enums']["finance_kind"],"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["finance_kind"],"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"incomes": {
+                  Row: {
+                    "amount": number,"category_id": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["finance_kind"],"member_id": string | null,"notes": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"received_on": string,"recorded_by": string | null,"reference": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id": string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["finance_kind"],"member_id"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"received_on"?: string,"recorded_by"?: string | null,"reference"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["finance_kind"],"member_id"?: string | null,"notes"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"received_on"?: string,"recorded_by"?: string | null,"reference"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "incomes_category_id_kind_fkey"
+      columns: ["category_id","kind"]
+isOneToOne: false
+      referencedRelation: "finance_categories"
+      referencedColumns: ["id","kind"]
+    },{
+      foreignKeyName: "incomes_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"members": {
                   Row: {
                     "address": string | null,"created_at": string,"created_by": string | null,"date_of_birth": string | null,"email": string | null,"first_name": string,"id": string,"joined_on": string | null,"last_name": string,"notes": string | null,"phone": string | null,"status": Database["public"]['Enums']["membership_status"],"updated_at": string
                   }
@@ -57,10 +145,27 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "add_staff_by_email":
+{ Args: { "p_display_name"?: string,"p_email": string,"p_role": Database["public"]['Enums']["staff_role"] }; Returns: string
+                           },
+"finance_category_totals":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "category": string,"entries": number,"kind": Database["public"]['Enums']["finance_kind"],"total": number
+            }[]
+                           },
+"finance_monthly_totals":
+{ Args: { "p_from": string,"p_to": string }; Returns: {
+              "expense": number,"income": number,"month": string
+            }[]
+                           },
+"list_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"display_name": string,"email": string,"last_sign_in_at": string,"role": Database["public"]['Enums']["staff_role"],"user_id": string
+            }[]
+                           }
           }
           Enums: {
-            "membership_status": "visitor"|"regular_attender"|"member"|"inactive","staff_role": "admin"|"staff"
+            "finance_kind": "income"|"expense","membership_status": "visitor"|"regular_attender"|"member"|"inactive","payment_method": "cash"|"mobile_money"|"bank_transfer"|"cheque"|"card"|"other","staff_role": "admin"|"staff"|"treasurer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -180,7 +285,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "membership_status": ["visitor", "regular_attender", "member", "inactive"],"staff_role": ["admin", "staff"]
+            "finance_kind": ["income", "expense"],"membership_status": ["visitor", "regular_attender", "member", "inactive"],"payment_method": ["cash", "mobile_money", "bank_transfer", "cheque", "card", "other"],"staff_role": ["admin", "staff", "treasurer"]
           }
         }
 } as const

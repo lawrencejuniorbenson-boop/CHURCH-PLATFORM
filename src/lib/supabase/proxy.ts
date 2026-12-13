@@ -45,13 +45,22 @@ export async function updateSession(request: NextRequest) {
     return redirectKeepingCookies(request, response, "/login");
   }
   if (signedIn && path === "/login") {
-    return redirectKeepingCookies(request, response, "/members");
+    return redirectKeepingCookies(request, response, "/dashboard");
   }
 
   return response;
 }
 
-const STAFF_PATHS = ["/members"];
+const STAFF_PATHS = [
+  "/dashboard",
+  "/members",
+  "/attendance",
+  "/income",
+  "/expenses",
+  "/reports",
+  "/settings",
+  "/staff",
+];
 
 function isStaffPath(path: string) {
   return STAFF_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
